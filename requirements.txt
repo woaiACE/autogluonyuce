@@ -1,2 +1,2 @@
-autogluon
-pandas
+autogluon==1.1.1
+pandas==2.2.0

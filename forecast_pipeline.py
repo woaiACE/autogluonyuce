@@ -93,9 +93,12 @@ def train_production_and_forecast(ts_df, prediction_length=60, output_csv="futur
     wide_pred_df = wide_pred_df.rename(columns={'timestamp': 'date'})
     wide_pred_df['date'] = wide_pred_df['date'].dt.strftime('%Y/%m/%d')
 
-    # Round predictions to integers since volume/tickets are counts
+    # Handle missing values and round predictions to integers since volume/tickets are counts
     for col in ['call_volume', 'tickets_received', 'tickets_resolved']:
         if col in wide_pred_df.columns:
+            # Handle potential missing forecast values before casting
+            wide_pred_df[col] = wide_pred_df[col].fillna(0)
+
             wide_pred_df[col] = wide_pred_df[col].round().astype(int)
             # Ensure no negative predictions for counts
             wide_pred_df[col] = wide_pred_df[col].clip(lower=0)
